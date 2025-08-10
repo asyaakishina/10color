@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Цвета на английском — Игра для детей</title>
+  <style>
+    body {
+      font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a18cd1, #fbc2eb);
+      background-size: 400% 400%;
+      animation: gradient 12s ease infinite;
+      padding: 20px;
+      margin: 0;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      font-weight: bold;
+    }
+
+    p {
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    #color-box {
+      width: 160px;
+      height: 160px;
+      margin: 25px auto;
+      border-radius: 50%;
+      background-color: #ccc;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      transition: transform 0.3s;
+    }
+
+    #color-box:hover {
+      transform: scale(1.05);
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 14px 20px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      background-color: white;
+      color: #333;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    #feedback {
+      margin-top: 25px;
+      font-size: 22px;
+      font-weight: bold;
+      min-height: 30px;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    #score {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+      margin-top: 10px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-15px); }
+      60% { transform: translateY(-8px); }
+    }
+
+    .correct {
+      animation: bounce 0.8s;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 24px; }
+      p { font-size: 16px; }
+      button { font-size: 17px; padding: 12px 18px; }
+      #color-box { width: 130px; height: 130px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌈 Учим цвета на английском!</h1>
+  <p>Выбери правильное название цвета</p>
+
+  <div id="color-box"></div>
+
+  <div class="options" id="options"></div>
+
+  <div id="feedback"></div>
+  <div id="score">Цветов осталось: 10</div>
+
+  <script>
+    // Все 10 цветов
+    const colors = [
+      { name: "red", hex: "#e74c3c" },
+      { name: "blue", hex: "#3498db" },
+      { name: "green", hex: "#2ecc71" },
+      { name: "yellow", hex: "#f1c40f" },
+      { name: "orange", hex: "#e67e22" },
+      { name: "purple", hex: "#9b59b6" },
+      { name: "pink", hex: "#e91e63" },
+      { name: "brown", hex: "#795548" },
+      { name: "black", hex: "#2c3e50" },
+      { name: "white", hex: "#ffffff" }
+    ];
+
+    let score = 0;
+    let remainingColors = []; // Очередь из оставшихся цветов
+    let currentColor = null;
+
+    const colorBox = document.getElementById("color-box");
+    const optionsContainer = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const scoreDisplay = document.getElementById("score");
+
+    // Перемешиваем массив и создаём очередь
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Начинаем игру: перемешиваем все цвета
+    function startGame() {
+      remainingColors = shuffle([...colors]); // Копируем и перемешиваем
+      loadNextQuestion();
+    }
+
+    // Загружаем следующий цвет
+    function loadNextQuestion() {
+      if (remainingColors.length === 0) {
+        endGame();
+        return;
+      }
+
+      // Берём первый цвет из оставшихся
+      currentColor = remainingColors.shift();
+
+      feedback.textContent = "";
+      optionsContainer.innerHTML = "";
+
+      // Показываем цвет
+      colorBox.style.backgroundColor = currentColor.hex;
+
+      // Создаём 4 варианта: правильный + 3 случайных (из всех цветов, но без повторов)
+      let options = [currentColor.name];
+      while (options.length < 4) {
+        const randomColor = colors[Math.floor(Math.random() * colors.length)].name;
+        if (!options.includes(randomColor)) {
+          options.push(randomColor);
+        }
+      }
+
+      // Перемешиваем кнопки
+      options = shuffle(options);
+
+      // Создаём кнопки
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.addEventListener("click", () => checkAnswer(option));
+        optionsContainer.appendChild(btn);
+      });
+
+      // Обновляем счётчик
+      scoreDisplay.textContent = `Цветов осталось: ${remainingColors.length}`;
+    }
+
+    // Проверка ответа
+    function checkAnswer(selected) {
+      const buttons = document.querySelectorAll("button");
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.style.cursor = "not-allowed";
+      });
+
+      if (selected === currentColor.name) {
+        feedback.textContent = "Правильно! 🎉";
+        feedback.classList.add("correct");
+        setTimeout(() => feedback.classList.remove("correct"), 800);
+        score++;
+      } else {
+        feedback.textContent = `Нет! Это ${currentColor.name}`;
+      }
+
+      // Через 1.5 секунды — следующий вопрос
+      setTimeout(() => {
+        loadNextQuestion();
+      }, 1500);
+    }
+
+    // Конец игры
+    function endGame() {
+      feedback.textContent = "Молодец! Ты выучил все цвета! 🌟🌈";
+      colorBox.style.backgroundColor = "#f1c40f";
+      optionsContainer.innerHTML = "";
+      scoreDisplay.textContent = "Игра завершена!";
+      confetti();
+    }
+
+    // Конфетти
+    function confetti() {
+      for (let i = 0; i < 70; i++) {
+        const conf = document.createElement("div");
+        conf.style.position = "fixed";
+        conf.style.width = Math.random() * 12 + 6 + "px";
+        conf.style.height = Math.random() * 12 + 6 + "px";
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)].hex;
+        conf.style.borderRadius = Math.random() > 0.5 ? "50%" : "0";
+        conf.style.left = Math.random() * 100 + "vw";
+        conf.style.top = "-10px";
+        conf.style.opacity = 1;
+        conf.style.pointerEvents = "none";
+        conf.style.zIndex = "1000";
+        document.body.appendChild(conf);
+
+        const animationDuration = Math.random() * 3 + 2;
+        const delay = Math.random() * 1;
+
+        conf.animate(
+          [
+            { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+            { transform: `translateY(100vh) rotate(720deg)`, opacity: 0 }
+          ],
+          {
+            duration: animationDuration * 1000,
+            delay: delay * 1000,
+            fill: "forwards"
+          }
+        );
+
+        setTimeout(() => conf.remove(), (animationDuration + delay) * 1000 + 100);
+      }
+    }
+
+    // Старт игры
+    startGame();
+  </script>
+
+</body>
+</html>
